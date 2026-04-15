@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Voice Document Chat
 
-## Getting Started
+Upload a document and have a real-time voice conversation about it. Ask questions by speaking, get spoken answers back — naturally, with sub-second latency.
 
-First, run the development server:
+## How It Works
+
+```
+Your voice → Vocal Bridge (STT/WebRTC) → AI Agent query → Claude API (reads document) → Vocal Bridge (TTS) → Spoken answer
+```
+
+1. You upload a text-based document in the browser
+2. Click "Start Voice Chat" — your mic connects via WebRTC
+3. You speak a question about the document
+4. Vocal Bridge transcribes your speech and delegates the question to your backend
+5. Claude API reads the full document and generates an answer
+6. Vocal Bridge speaks the answer back to you
+
+## Tech Stack
+
+- **[Vocal Bridge](https://vocalbridgeai.com)** — Real-time voice AI agents over WebRTC. Handles speech-to-text, conversation flow, and text-to-speech as a managed service.
+- **[Claude API](https://docs.anthropic.com)** (Anthropic) — The LLM brain that reads your document and answers questions grounded only in its content.
+- **Next.js** — React framework for the frontend UI and backend API routes.
+- **Vocal Bridge React SDK** — `@vocalbridgeai/react` provides hooks for voice connection, transcripts, and AI Agent integration.
+
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) (v20+)
+- A [Vocal Bridge](https://vocalbridgeai.com) account and API key (free tier works)
+- An [Anthropic API key](https://console.anthropic.com/)
+- Python 3.9+ (for the `vocal-bridge` CLI to configure the agent)
+
+## Setup
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/bakhtbasaram/voice-ui-app.git
+cd voice-ui-app
+npm install
+```
+
+### 2. Set up environment variables
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and add your keys:
+
+```
+CLAUDE_API_KEY=sk-ant-...
+VOCAL_BRIDGE_API_KEY=vb_...
+```
+
+### 3. Enable AI Agent mode on your Vocal Bridge agent
+
+This step is required so the voice agent delegates document questions to your app instead of answering on its own.
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install vocal-bridge
+
+vb auth login YOUR_VOCAL_BRIDGE_API_KEY
+vb config set --ai-agent-enabled true --ai-agent-description "Document Q&A assistant. When the user asks ANY question about their document, delegate to this agent."
+```
+
+### 4. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000), upload a document, and start talking.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supported File Types
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`.txt`, `.md`, `.json`, `.csv`, `.html`, `.xml`
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  page.tsx                    # Main UI — document upload + voice chat
+  api/voice-token/route.ts    # Proxies Vocal Bridge token requests
+  api/ask/route.ts            # Sends document + question to Claude API
+  layout.tsx                  # Root layout
+  globals.css                 # Styles
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Cost
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Vocal Bridge**: Free tier covers web deployment
+- **Claude API**: ~$0.003 per question. $1 gets you ~300+ questions
+- **Total to test**: Under $1
 
-## Deploy on Vercel
+## License
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

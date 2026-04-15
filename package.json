@@ -1,14 +1,17 @@
 {
-  "name": "voice-ui-app-temp",
+  "name": "voice-ui-app",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.89.0",
+    "@vocalbridgeai/react": "^0.1.0",
+    "@vocalbridgeai/sdk": "^0.1.0",
     "next": "16.2.3",
     "react": "19.2.4",
     "react-dom": "19.2.4"
